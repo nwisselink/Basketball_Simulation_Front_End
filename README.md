@@ -49,10 +49,11 @@ games and jobs are in memory. [Its README](https://github.com/nwisselink/Basketb
 
 1. Leave the build settings as they are. They come from `vercel.json`.
 2. Add the environment variable `VITE_API_URL` with the backend's address, such as `https://basketball-simulation-api.onrender.com`, without `/api`.
-   It has to be https. The build stops with a message when it is missing.
+   It has to be https, or the build stops with a message.
+   To only test the deployment, leave it out: the app builds, and its pages say that there is no backend.
 3. Deploy. The address is built into the app, so deploy again after changing it.
 
-Without `VITE_API_URL` the app expects the backend at its own address, as in the sections above.
+Anywhere but on Vercel, without `VITE_API_URL` the app expects the backend at its own address, as in the sections above.
 
 ## Where things are
 

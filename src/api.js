@@ -16,6 +16,8 @@ function message(detail) {
 
 /** body: sent as JSON, or as it is when it is a file. */
 export async function call(method, path, body) {
+  // Set in vite.config.js, for a build on Vercel without VITE_API_URL
+  if (__NO_BACKEND__) throw new Error("This is a preview without a backend, so there is nothing to load or play yet.");
   const file = body instanceof Blob;
   let response;
   try {
