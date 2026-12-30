@@ -1,11 +1,9 @@
 // Every call to the FastAPI backend (backend/main.py) goes through here.
 import { useCallback, useEffect, useState } from "react";
+import { newToken, token } from "./login.js";
 
 // Where the backend is. Empty: on the same address as the app. Set when the app is built, see .env.example.
 const SERVER = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
-
-/** The full address of something on the backend, for links and downloads. */
-export const apiUrl = (path) => `${SERVER}/api${path}`;
 
 function message(detail) {
   if (typeof detail === "string") return detail;
@@ -14,29 +12,47 @@ function message(detail) {
   return null;
 }
 
-/** body: sent as JSON, or as it is when it is a file. */
-export async function call(method, path, body) {
+/** The answer to a request, once it worked. body: sent as JSON, or as it is when it is a file. */
+async function send(method, path, body) {
   // Set in vite.config.js, for a build on Vercel without VITE_API_URL
   if (__NO_BACKEND__) throw new Error("This is a preview without a backend, so there is nothing to load or play yet.");
   const file = body instanceof Blob;
-  let response;
-  try {
-    response = await fetch(apiUrl(path), {
-      method,
-      headers: body === undefined || file ? {} : { "Content-Type": "application/json" },
-      body: body === undefined || file ? body : JSON.stringify(body),
-    });
-  } catch {
+  const as = (who) => fetch(`${SERVER}/api${path}`, {
+    method,
+    headers: { ...(body === undefined || file ? {} : { "Content-Type": "application/json" }), ...(who ? { Authorization: `Bearer ${who}` } : {}) },
+    body: body === undefined || file ? body : JSON.stringify(body),
+  }).catch(() => {
     throw new Error("The server can't be reached. It may be off or still starting up. Try again in a minute.");
+  });
+  const who = await token();
+  let response = await as(who);
+  if (response.status === 401 && who) {
+    // Nothing was done yet, so it can safely be asked again. Without another token the login page shows
+    const other = await newToken();
+    if (other) response = await as(other);
   }
-  if (response.status === 204) return null;
-  const data = await response.json().catch(() => null);
   if (!response.ok) {
+    const data = await response.json().catch(() => null);
     const fallback = response.status >= 500
       ? "The server had a problem, or it isn't running." : `The request failed (${response.status}).`;
     throw Object.assign(new Error(message(data?.detail) || fallback), { status: response.status });
   }
-  return data;
+  return response;
+}
+
+export async function call(method, path, body) {
+  const response = await send(method, path, body);
+  return response.status === 204 ? null : response.json().catch(() => null);
+}
+
+/** Saves a file from the backend, with the name it gives it. */
+export async function download(path) {
+  const response = await send("GET", path);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition"))?.[1] ?? "download";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
 /** {a: 1, b: ["x", "y"], c: ""} -> "?a=1&b=x&b=y" */
@@ -77,6 +93,7 @@ export const api = {
   careers: () => call("GET", "/careers"),
   newCareer: (season, names) => call("GET", `/new-career${query({ season, names })}`),
   startCareer: (career) => call("POST", "/careers", career),
+  deleteCareer: (slug) => call("DELETE", `/careers/${encodeURIComponent(slug)}`),
   uploadNames: (file) => call("POST", "/names", file),
   playbook: () => call("GET", "/playbook"),
   live: {

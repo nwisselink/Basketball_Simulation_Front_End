@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { apiUrl, call } from "../api.js";
+import { call } from "../api.js";
 import { Notice } from "../components/Notice.jsx";
 import { Card, Metrics, Select, Table } from "../components/ui.jsx";
 import { Lab } from "../lab/Lab.jsx";
@@ -59,7 +59,7 @@ function Opened({ slug }) {
       </div>
       <Notice error={error} />
       {open ? <Files slug={slug} data={data} kinds={kinds} change={change} setWorking={setWorking} setError={setError} />
-        : <Lab key={version} url={`${path}/lab`} version={version} remember={`lab ${slug}`} exportUrl={(team) => apiUrl(`${path}/export?team=${encodeURIComponent(team)}`)} />}
+        : <Lab key={version} url={`${path}/lab`} version={version} remember={`lab ${slug}`} exportPath={(team) => `${path}/export?team=${encodeURIComponent(team)}`} />}
       <Working what={working} />
     </>
   );

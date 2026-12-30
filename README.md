@@ -1,11 +1,8 @@
 # Basketball Simulation: front end
 
-A React app with the whole game: careers with everything the Streamlit dashboard has, single games, and an analytics lab for data you
+A React app with the whole game: careers, single games, and an analytics lab for data you
 upload. It talks to the FastAPI backend in
 [Basketball_Simulation_Back_End](https://github.com/nwisselink/Basketball_Simulation_Back_End), which runs the simulation in `basketball_sim`.
-
-Careers are the same files the dashboard uses (`data/cbb/careers`), so either can open them. Don't play one career in
-both at the same time: the dashboard doesn't notice what changed here, and saves over it.
 
 ## Node.js
 
@@ -42,8 +39,8 @@ To have the backend serve the app too, put this repository in a folder called `f
 
 Vercel only hosts the app. The backend, with the simulation and the saved careers, runs somewhere else, and the app calls it.
 
-**The backend** goes on a host that keeps one process running and has a disk that stays. Vercel's functions don't fit: careers are files, and open
-games and jobs are in memory. [Its README](https://github.com/nwisselink/Basketball_Simulation_Back_End/blob/main/backend/README.md) has the steps for Render, and what to know about who can use it.
+**The backend** goes on a host that keeps one process running. Vercel's functions don't fit: open careers, single games and
+jobs are in memory. [Its README](https://github.com/nwisselink/Basketball_Simulation_Back_End/blob/main/backend/README.md) has the steps for Railway or Render, and for the Supabase project with the database and the login.
 
 **The app**, in a new Vercel project for this repository:
 
@@ -51,7 +48,12 @@ games and jobs are in memory. [Its README](https://github.com/nwisselink/Basketb
 2. Add the environment variable `VITE_API_URL` with the backend's address, such as `https://basketball-simulation-api.onrender.com`, without `/api`.
    It has to be https, or the build stops with a message.
    To only test the deployment, leave it out: the app builds, and its pages say that there is no backend.
-3. Deploy. The address is built into the app, so deploy again after changing it.
+3. For the login, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the Supabase project's settings. The backend needs the same address as `SUPABASE_URL`.
+   Use the publishable key: a secret one would be readable for everybody, so the build refuses it.
+4. Deploy. All of this is built into the app, so deploy again after changing it.
+
+Without the two Supabase variables the app has no login, which only fits a backend without `SUPABASE_URL`, such as on your own computer. To try the login there, put them in a file
+called `.env.local` (git ignores it).
 
 Anywhere but on Vercel, without `VITE_API_URL` the app expects the backend at its own address, as in the sections above.
 
@@ -59,12 +61,13 @@ Anywhere but on Vercel, without `VITE_API_URL` the app expects the backend at it
 
 ```
 src/api.js              where the backend is, every call to it, and waiting for slow ones
+src/login.js            logging in with Supabase, and the token for the backend
 src/career/             careers: Career.jsx is the frame with the list of pages, context.jsx how a page reads and changes
                         the career, then one file per page; recruiting/ has the two recruiting boards.
                         tour.js has the steps of the walkthrough, Tour.jsx draws it. options.jsx has the modes and the difficulty.
                         Playbook.jsx is the play designer and the library, PlayCourt.jsx its court, Defense.jsx the same for defenses
 src/lab/                the analytics lab, for careers and uploaded data; charts.jsx draws the maps
-src/pages/              saved careers, a new career, single games, and the datasets of the lab (Datasets.jsx, Dataset.jsx)
+src/pages/              the login, saved careers, a new career, single games, and the datasets of the lab (Datasets.jsx, Dataset.jsx)
 src/components/         tables, tabs and inputs (ui.jsx), the court (Court.jsx), the call sheet (CallSheet.jsx), box score; live/ has the parts of a live game
 ```
 

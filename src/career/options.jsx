@@ -1,6 +1,7 @@
 // Shared by a new career and the settings page: how much to manage and how good the others are.
 import { useRef, useState } from "react";
-import { api, apiUrl } from "../api.js";
+import { api } from "../api.js";
+import { Download } from "../components/Download.jsx";
 import { Notice } from "../components/Notice.jsx";
 import { Select, Slider, Table } from "../components/ui.jsx";
 import { signed } from "../format.js";
@@ -147,7 +148,7 @@ export function NamesPicker({ packs, value, onChange, onAdded, now }) {
       <details>
         <summary>Upload other names</summary>
         <p className="quiet">Download the default file, change the names and colors, and upload it. Keep the ids. Teams you leave out keep their default names.</p>
-        <p><a className="button" href={apiUrl("/names")}>Download the default file</a></p>
+        <p><Download className="" path="/names">Download the default file</Download></p>
         <input ref={file} type="file" accept=".json,application/json" aria-label="Names file" onChange={add} />
         <Notice error={state.error} />
         {state.added && <p role="status">Added {state.added}.</p>}

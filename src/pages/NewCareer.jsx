@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api, finish } from "../api.js";
 import { FineTune, FOG, ModePicker, MoreButton, NamesPicker, OpponentsPicker, VolatilityPicker } from "../career/options.jsx";
 import { setTour } from "../career/tour.js";
@@ -33,6 +33,7 @@ export default function NewCareer() {
   const name = form.name ?? `${team.name} career`;
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   const exists = taken.includes(slug);
+  const full = data.most > 0 && taken.length >= data.most && !exists;
   const options = form.options ?? data.modes[taken.length ? "Standard" : "Casual"];
   const first = form.first ?? !taken.length;
   const cpu = form.cpu ?? { level: "Medium", ...data.levels.Medium };
@@ -61,6 +62,8 @@ export default function NewCareer() {
     <form onSubmit={start}>
       <h1>New career</h1>
       <Notice error={error} />
+      {full && <p className="callout">You can have {data.most} {data.most === 1 ? "career" : "careers"}. <Link to="/careers">Delete one</Link> before you start another, or give this one the same
+        name to replace it.</p>}
       <Card title="Your program">
         <div className="row">
           <Select label="Conference" value={conference} onChange={setConference} options={[["", "All conferences"], ...data.conferences.map((c) => [c.id, c.short_name])]} />
@@ -109,7 +112,7 @@ export default function NewCareer() {
         <Check label="This is my first playthrough, show me around" value={first} onChange={(on) => change({ first: on })} />
       </Card>
       {exists && <p><Check label={`A career called "${slug}" exists. Overwrite it?`} value={form.overwrite} onChange={(overwrite) => change({ overwrite })} /></p>}
-      <button type="submit" className="main" disabled={!slug || working !== null || (exists && !form.overwrite)}>Start career</button>
+      <button type="submit" className="main" disabled={!slug || full || working !== null || (exists && !form.overwrite)}>Start career</button>
       {working && <div className="working" role="status"><div className="card"><b>{working}…</b><progress /><small>This takes about half a minute.</small></div></div>}
     </form>
   );

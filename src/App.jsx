@@ -2,17 +2,32 @@ import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { api, useLoad } from "./api.js";
 import Career from "./career/Career.jsx";
 import { Notice } from "./components/Notice.jsx";
+import { hasLogin, useLogin } from "./login.js";
 import Careers from "./pages/Careers.jsx";
 import Dataset from "./pages/Dataset.jsx";
 import Datasets from "./pages/Datasets.jsx";
 import LiveGame from "./pages/LiveGame.jsx";
 import LiveStart from "./pages/LiveStart.jsx";
+import Login, { Account, NewPassword } from "./pages/Login.jsx";
 import NewCareer from "./pages/NewCareer.jsx";
 import Simulate from "./pages/Simulate.jsx";
 import Team from "./pages/Team.jsx";
 import Teams from "./pages/Teams.jsx";
 
 export default function App() {
+  const { ready, user, recovering } = useLogin();
+  if (hasLogin && !(user && !recovering)) {
+    return (
+      <>
+        <header className="top"><Link to="/" className="brand">Basketball Simulation</Link></header>
+        <main>{!ready ? <p className="quiet">Loading…</p> : user ? <NewPassword /> : <Login />}</main>
+      </>
+    );
+  }
+  return <Pages key={user?.id} />; // somebody else starts afresh
+}
+
+function Pages() {
   return (
     <>
       <header className="top">
@@ -23,6 +38,7 @@ export default function App() {
           <NavLink to="/live">Coach one game</NavLink>
           <NavLink to="/teams">Starting teams</NavLink>
           <NavLink to="/lab">Analytics lab</NavLink>
+          {hasLogin && <NavLink to="/account">Account</NavLink>}
         </nav>
       </header>
       <main>
@@ -38,6 +54,7 @@ export default function App() {
           <Route path="/live/:id" element={<WithLeague page={LiveGame} />} />
           <Route path="/teams" element={<WithLeague page={Teams} />} />
           <Route path="/teams/:id" element={<Team />} />
+          {hasLogin && <Route path="/account" element={<Account />} />}
           <Route path="*" element={<p>There is no such page. <Link to="/">Go to your careers</Link></p>} />
         </Routes>
       </main>
