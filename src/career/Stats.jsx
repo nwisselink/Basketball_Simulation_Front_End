@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { apiUrl, query } from "../api.js";
+import { query } from "../api.js";
+import { Download } from "../components/Download.jsx";
 import { Card, Check, Select, Several, Table, Tabs } from "../components/ui.jsx";
 import { height } from "../format.js";
 import { Page, teamColumn, useCareer } from "./context.jsx";
@@ -108,7 +109,7 @@ function Past() {
       <Page path={`tables/${name}?mine=${mine}`}>
         {(d) => (d.rows.length ? (
           <>
-            <p className="quiet">{d.count} rows{d.count > d.rows.length && `, the last ${d.rows.length} are shown`}. <a href={apiUrl(`/careers/${slug}/tables/${name}/csv`)}>Download all as CSV</a></p>
+            <p className="quiet">{d.count} rows{d.count > d.rows.length && `, the last ${d.rows.length} are shown`}. <Download path={`/careers/${slug}/tables/${name}/csv`}>Download all as CSV</Download></p>
             <Table key={name} tall rows={d.rows} id="_" columns={plainColumns(d.rows, ["player_id"])} />
           </>
         ) : <p className="quiet">These tables get a season's rows when it finishes. Use the other tabs for this season so far.</p>)}

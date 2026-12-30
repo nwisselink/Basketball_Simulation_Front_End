@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { apiUrl } from "../api.js";
 import { Lab } from "../lab/Lab.jsx";
 import { Opponent } from "../lab/tabs.jsx";
 import { Page, useCareer } from "./context.jsx";
@@ -11,7 +10,7 @@ export default function CareerLab() {
   return (
     <>
       <h1>Analytics lab</h1>
-      <Lab url={`/careers/${slug}/lab`} version={version} exportUrl={(team) => apiUrl(`/careers/${slug}/lab/export?team=${team}`)}
+      <Lab url={`/careers/${slug}/lab`} version={version} exportPath={(team) => `/careers/${slug}/lab/export?team=${encodeURIComponent(team)}`}
         opponent={({ ask, info }) => info.own && <Page path="gameplans">{(all) => <Prepare ask={ask} all={all} />}</Page>} />
     </>
   );

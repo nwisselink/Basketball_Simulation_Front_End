@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { apiUrl, call, query, useLoad } from "../api.js";
+import { call, query, useLoad } from "../api.js";
+import { Download } from "../components/Download.jsx";
 import { Notice } from "../components/Notice.jsx";
 import { Card, Table } from "../components/ui.jsx";
 
@@ -80,7 +81,7 @@ export default function Datasets() {
               <small>{d.files} {d.files === 1 ? "file" : "files"}, {d.rows.toLocaleString()} lines, made {new Date(d.made * 1000).toLocaleDateString()}</small></li>
           ))}
         </ul>
-        <p className="quiet">The files stay on this computer. To study one of your careers, open it and go to Analytics lab. A dynasty file exported there works here too.</p>
+        <p className="quiet">To study one of your careers, open it and go to Analytics lab. A dynasty file exported there works here too.</p>
       </Card>
       <Kinds />
     </>
@@ -102,7 +103,7 @@ function Kinds() {
       <p>Columns are recognized by their headings, and you can correct them afterwards. The common names from ESPN, stats.nba.com, Sports Reference and Kaggle files work as they are.</p>
       <Table rows={data.kinds} columns={[["name", "File", { left: true, fixed: true }], ["about", "What is in it", { left: true, fixed: true, wrap: true }],
         ["id", "What you get", { left: true, fixed: true, wrap: true, show: (id) => GIVES[id] }],
-        ["example", "", { always: true, fixed: true, show: (_, k) => <a href={apiUrl(`/lab/examples/${k.id}`)} download>Example</a> }]]} />
+        ["example", "", { always: true, fixed: true, show: (_, k) => <Download path={`/lab/examples/${k.id}`}>Example</Download> }]]} />
       <p className="quiet">Files with only season totals or averages don't work, because the lab counts from games.</p>
     </Card>
   );

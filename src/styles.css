@@ -56,7 +56,7 @@ input[type="file"] { max-width: 100%; }
 .beside { align-self: end; }
 .data td.wrap { white-space: normal; min-width: 220px; }
 .notes { margin: .8rem 0 0; padding-left: 1.2rem; }
-select, input:is([type="search"], [type="text"], [type="number"]) { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: .4rem .5rem; width: 100%; }
+select, input:is([type="search"], [type="text"], [type="number"], [type="email"], [type="password"]) { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: .4rem .5rem; width: 100%; }
 input[type="checkbox"], input[type="radio"] { width: 1rem; height: 1rem; accent-color: var(--button); margin: 0; }
 button, .button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: .42rem .85rem; cursor: pointer; text-decoration: none; display: inline-block; }
 button:hover:not(:disabled), .button:hover { border-color: var(--accent); }
@@ -141,6 +141,14 @@ blockquote { margin: .8rem 0; padding-left: .8rem; border-left: 3px solid var(--
 .saves { list-style: none; padding: 0; }
 .saves li { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid var(--border); }
 .saves a { font-size: 1.1rem; }
+.saves > li > :last-child { margin-left: auto; }
+.ask { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
+.danger { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+.login { max-width: 420px; margin: 0 auto; }
+.login form { display: flex; flex-direction: column; gap: .9rem; }
+.login form .field { max-width: none; margin: 0; }
+.login .notice { margin: 0; }
+.login .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 1rem 0 0; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .tabs button { background: none; border: 0; border-radius: 0; border-bottom: 3px solid transparent; padding: .4rem .2rem; color: var(--quiet); }
