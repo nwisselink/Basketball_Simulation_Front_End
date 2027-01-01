@@ -19,7 +19,7 @@ export function Ask({ ask, tab, more, empty, children }) {
   if (error) return <Notice error={error} />;
   if (loading && data === undefined) return <p className="quiet">Working it out…</p>;
   if (data === null) return <p>{empty}</p>;
-  return children(data);
+  return children(data, loading);
 }
 
 const Side = ({ ours, onChange }) => (
@@ -179,6 +179,47 @@ export function Floor({ ask }) {
         )}
       </Ask>
     </>
+  );
+}
+
+const GRAVITY = [["offense", "Offense: where he attacks", "Where your players attack", "attacks"],
+  ["defense", "Defense: where he gets attacked", "Where you get attacked", "attacks against"]];
+
+/** Where a player attacks, next to where the other teams attack him. */
+export function Gravity({ ask }) {
+  const [player, setPlayer] = useState("");
+  return (
+    <Ask ask={ask} tab="gravity" more={{ player }} empty="Gravity maps need games from the intermediate or advanced engine. Turn one on in the career's Settings and play on.">
+      {(d, loading) => (
+        <>
+          <Select label="Player" value={player} options={[["", "Everyone"], ...d.players.map((p) => [p.id, p.name])]} onChange={setPlayer} />
+          <p className="quiet">An attack is a shot. On defense it counts for the nearest defender. The stronger the color, the more attacks from there. The rim is at the bottom.</p>
+          {/* Not the old numbers under the name of the player who was just picked */}
+          {loading ? <p className="quiet" role="status">Working it out…</p> : <div className="halves">
+            {GRAVITY.map(([side, his, all, what]) => {
+              const { attacks, points, heat, areas } = d[side];
+              return (
+                <Card key={side} title={player ? his : all}>
+                  {!attacks ? <p className="quiet">{side === "offense" ? "No shots yet." : "No shots against him yet."}</p> : (
+                    <>
+                      <p>Most from: <b>{areas[0].area}</b>, {number(areas[0].share, 0)}% of {attacks.toLocaleString()} {what}. {number(points, 2)} points per attack.
+                        {attacks < 40 && " That's a small sample."}</p>
+                      <HeatMap rows={heat} ours={side === "offense"} what={what} label={`${player ? his : all}. The table below has the numbers.`} />
+                      <Table rows={areas} id="area" columns={[["area", "Place", left], ["attacks", "Attacks"], ["share", "Share", pct], player && ["team", "Whole team", pct],
+                        ["points", "Points per attack", two]]} />
+                    </>
+                  )}
+                </Card>
+              );
+            })}
+          </div>}
+          <Card title="Who attacks, and who gets attacked">
+            <Table tall rows={d.players} columns={[name("Player"), ["offense", "Attacks"], ["defense", "Attacks against"]]} />
+            <p className="quiet">Pick a player at the top to see his maps. Whole team, in his tables: the share of everybody's attacks from that place.</p>
+          </Card>
+        </>
+      )}
+    </Ask>
   );
 }
 

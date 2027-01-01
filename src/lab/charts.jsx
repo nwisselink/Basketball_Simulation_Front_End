@@ -131,8 +131,8 @@ function blurred(rows, top) {
   };
 }
 
-/** rows: [{x, x2, y, y2, share}], a full grid of squares */
-export function HeatMap({ rows, ours }) {
+/** rows: [{x, x2, y, y2, share}], a full grid of squares. what: the things that are counted. */
+export function HeatMap({ rows, ours, what = "touches", label = "Heat map of the half court" }) {
   const [at, tip] = useTip();
   const id = useId();
   const busy = rows.map((r) => r.share).sort((a, b) => a - b);
@@ -140,8 +140,8 @@ export function HeatMap({ rows, ours }) {
   const { box, layers } = useMemo(() => blurred(rows, top), [rows, top]);
   return (
     <>
-      <p className="legend">Share of touches: 0% <span className={`ramp ${ours ? "blue" : "orange"}`} /> {top.toFixed(1)}% or more</p>
-      <HalfCourt label="Heat map of the half court" tip={tip} over>
+      <p className="legend">Share of {what}: 0% <span className={`ramp ${ours ? "blue" : "orange"}`} /> {top.toFixed(1)}% or more</p>
+      <HalfCourt label={label} tip={tip} over>
         <g className={ours ? "heat blue" : "heat orange"}>
           {layers.map(([name, image]) => (
             <g key={name}>
@@ -151,7 +151,7 @@ export function HeatMap({ rows, ours }) {
           ))}
           {rows.filter((r) => r.share > 0).map((r) => (
             <rect key={`${r.x},${r.y}`} className="spot" x={X(r.x)} y={Y(r.y2)} width={(r.x2 - r.x) * FEET} height={(r.y2 - r.y) * FEET} rx="4"
-              {...at(`${r.share.toFixed(2)}% of touches`)} />
+              {...at(`${r.share.toFixed(2)}% of ${what}`)} />
           ))}
         </g>
       </HalfCourt>
