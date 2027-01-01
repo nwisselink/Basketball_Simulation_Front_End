@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { query } from "../../api.js";
-import { Card, Check, Metrics, NumberCell, Select, Several, Table, Tabs } from "../../components/ui.jsx";
+import { Card, Check, Metrics, NumberCell, Select, Several, Table, Tabs, useNumbers } from "../../components/ui.jsx";
 import { money } from "../../format.js";
 import { ConfirmButton, Page, teamColumn, useCareer } from "../context.jsx";
+import { Cards } from "./Board.jsx";
 import { AutoToggle, heightColumn, NilBudget, nilColumns, POSITIONS, Positions, RecruitingNews, scoutColumns, Scouts, starColumn, STARS, useDrafts,
   useScouting } from "./shared.jsx";
 
@@ -52,8 +53,15 @@ function Class({ yearsOut, setYearsOut }) {
 
 function Board({ d, filter, change, drafts, scouting, yearsOut }) {
   const { act, shell } = useCareer();
-  const typed = Object.entries(drafts.hours).reduce((sum, [id, h]) => sum + h - (d.rows.find((r) => r.id === id)?.hours ?? 0), 0);
-  const hours = d.hours + typed;
+  const [numbers, button] = useNumbers("recruiting");
+  // What is saved for everybody seen so far: a filter can hide a recruit whose hours were just changed
+  const saved = useRef({});
+  for (const r of d.rows) saved.current[r.id] = r.hours;
+  const planned = Object.entries(drafts.hours).map(([id, h]) => [h, saved.current[id] ?? 0]);
+  const hours = d.hours + planned.reduce((sum, [now, before]) => sum + now - before, 0);
+  const targets = d.targets + planned.reduce((n, [now, before]) => n + (now > 0) - (before > 0), 0);
+  const over = hours > d.weekly_hours || targets > d.max_targets;
+  const levels = filter.interest.length ? INTEREST.filter((x) => filter.interest.includes(x)) : INTEREST;
   async function save() {
     if (await act("PATCH", "recruiting/plan", { years_out: yearsOut, hours: drafts.hours, nil: drafts.nil })) drafts.clear();
   }
@@ -66,8 +74,18 @@ function Board({ d, filter, change, drafts, scouting, yearsOut }) {
         <Several label="Interest" options={INTEREST} value={filter.interest} onChange={(interest) => change({ interest })} />
         <Select label="Show" value={filter.limit} options={[50, 150, 300, 600].map((n) => [n, `Top ${n}`])} onChange={(limit) => change({ limit })} />
         <Check label="Only my targets" value={filter.mine} onChange={(mine) => change({ mine })} />
+        {button}
       </div>
-      <Table tall rows={d.rows} empty="No recruits match." columns={[
+      {!numbers ? (
+        <>
+          <div className="budget">
+            <span className={hours > d.weekly_hours ? "bad" : ""}><strong>{Math.round(hours)} of {d.weekly_hours}</strong> hours a week</span>
+            <i className="track" aria-hidden="true"><b style={{ width: `${Math.min(100, (100 * hours) / d.weekly_hours)}%` }} /></i>
+            <span className={targets > d.max_targets ? "bad" : ""}>{targets} of {d.max_targets} targets</span>
+          </div>
+          <Cards d={d} levels={levels} drafts={drafts} scouting={scouting} />
+        </>
+      ) : <Table tall rows={d.rows} empty="No recruits match." columns={[
         ["name", "Recruit", { left: true }],
         ["hours", "Hours / week", { show: (v, r) => (
           <NumberCell label={`Hours for ${r.name}`} max={d.max_hours} disabled={d.auto} value={drafts.hours[r.id] ?? v}
@@ -75,8 +93,8 @@ function Board({ d, filter, change, drafts, scouting, yearsOut }) {
         ...(d.nil ? nilColumns(drafts) : []), ["position", "Pos"], starColumn, ["rank", "Rank"], ["interest", "Interest", { left: true, show: (v) => <Interest label={v} /> }],
         ["stage", "Stage", { left: true }], ...scoutColumns(scouting, shell.hide_ratings), heightColumn, ["weight_lb", "Weight"], ["hometown", "Home"],
         ["cares_about", "Cares about", { left: true }], ["schools", "Schools", { title: "How many schools he is considering, yours included" }],
-        ["invested", "Hours so far", { digits: 0 }], ["rivals", "Top rivals", { left: true }]]} />
-      <div className="row bar">
+        ["invested", "Hours so far", { digits: 0 }], ["rivals", "Top rivals", { left: true }]]} />}
+      <div className="row bar save-bar">
         <button type="button" className="main" disabled={!drafts.count} onClick={save}>{d.auto ? "Save NIL offers" : "Save plan"}</button>
         {drafts.count > 0 && <button type="button" onClick={drafts.clear}>Undo {drafts.count} changes</button>}
         {!d.auto && (
@@ -86,7 +104,7 @@ function Board({ d, filter, change, drafts, scouting, yearsOut }) {
             <ConfirmButton disabled={!d.targets} sure="Drop every target?" onConfirm={async () => {
               if (await act("DELETE", `recruiting/plan?years_out=${yearsOut}`)) drafts.clear();
             }}>Clear plan</ConfirmButton>
-            <span className={hours > d.weekly_hours ? "bad" : "quiet"}>{Math.round(hours)} of {d.weekly_hours} hours</span>
+            <span className={over ? "bad" : "quiet"}>{Math.round(hours)} of {d.weekly_hours} hours, {targets} of {d.max_targets} targets</span>
           </>
         )}
       </div>

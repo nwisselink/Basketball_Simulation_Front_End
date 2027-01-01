@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, useLoad } from "../api.js";
-import { Card, NumberCell, Select, Slider, Table } from "../components/ui.jsx";
+import { Card, Select, Slider, Table, useNumbers } from "../components/ui.jsx";
 import { height, RATINGS, tacticLabel } from "../format.js";
 import { Page, useCareer } from "./context.jsx";
+import { Squad, useRotation } from "./Squad.jsx";
 
 export const ratingColumns = RATINGS.map(([key, label]) => [key, label, { digits: 0 }]);
 export const PLAYER = [["jersey", "#"], ["name", "Name", { left: true }], ["position", "Pos"], ["class", "Class"], ["height_in", "Height", { show: height }],
@@ -11,13 +12,14 @@ export const PLAYER = [["jersey", "#"], ["name", "Name", { left: true }], ["posi
 
 export default function Roster() {
   const { shell, slug } = useCareer();
+  const [numbers, button] = useNumbers("roster");
   return (
     <>
-      <h1>Roster & strategy</h1>
+      <div className="title"><h1>Roster & strategy</h1>{button}</div>
       <Page path="roster">
         {(d) => (
           <>
-            <Rotation players={d.players} />
+            <Team players={d.players} numbers={numbers} />
             <Strategy key={`${d.pace} ${d.threes}`} d={d} />
             {shell.plays && d.calling === "advanced" ? (
               <Card title="Offense and defense">
@@ -25,10 +27,6 @@ export default function Roster() {
               </Card>
             ) : shell.plays ? <Playbook key={Object.values(d.scheme).join()} scheme={d.scheme} />
               : <p className="quiet">Plays, defenses and pick rules come with the intermediate and advanced game engines. Turn one on in Settings.</p>}
-            <Card title={shell.hide_ratings ? "Players" : "Ratings"}>
-              <Table rows={d.players} columns={[...PLAYER, ["weight_lb", "Weight"], ["stars", "Stars"], ["transfer_from", "Transfer from", { left: true }],
-                ["honors", "Honors", { left: true }], ...ratingColumns]} />
-            </Card>
           </>
         )}
       </Page>
@@ -36,30 +34,16 @@ export default function Roster() {
   );
 }
 
-function Rotation({ players }) {
-  const { act } = useCareer();
-  const [draft, setDraft] = useState({}); // {player id: {minutes, starter}}
-  const now = players.map((p) => ({ id: p.id, minutes: p.minutes_target, starter: p.starter, ...draft[p.id] }));
-  const starters = now.filter((p) => p.starter).map((p) => p.id);
-  const set = (id, x) => setDraft((d) => ({ ...d, [id]: { ...d[id], ...x } }));
-  async function save(body) {
-    if (await act("PUT", "rotation", body)) setDraft({});
-  }
+/** The changes to the rotation stay while the numbers are open. */
+function Team({ players, numbers }) {
+  const rotation = useRotation(players);
+  if (!numbers) return <Squad players={players} rotation={rotation} />;
   return (
-    <Card title="Rotation">
-      <p className="quiet">Set minutes (they are scaled to 200 per game) and tick up to 5 starters. Players with 0 minutes only play if others foul out or tire.</p>
-      <Table rows={players} columns={[...PLAYER,
-        ["minutes_target", "Minutes", { show: (v, r) => (
-          <NumberCell label={`Minutes for ${r.name}`} max={40} value={Math.round((draft[r.id]?.minutes ?? v) * 10) / 10} onChange={(minutes) => set(r.id, { minutes })} />) }],
-        ["starter", "Starter", { show: (v, r) => (
-          <input type="checkbox" aria-label={`${r.name} starts`} checked={draft[r.id]?.starter ?? v} onChange={(e) => set(r.id, { starter: e.target.checked })} />) }],
-        ["GP", "GP"], ["MPG", "MPG", { digits: 1 }], ["PPG", "PPG", { digits: 1 }], ["RPG", "RPG", { digits: 1 }], ["APG", "APG", { digits: 1 }]]} />
-      <div className="row bar">
-        <button type="button" className="main" disabled={!Object.keys(draft).length || starters.length > 5}
-          onClick={() => save({ minutes: Object.fromEntries(now.map((p) => [p.id, p.minutes])), starters })}>Apply rotation</button>
-        <button type="button" onClick={() => save({})}>Reset to automatic rotation</button>
-        <span className={starters.length > 5 ? "bad" : "quiet"}>{Math.round(now.reduce((sum, p) => sum + p.minutes, 0))} minutes · {starters.length} starters</span>
-      </div>
+    <Card title="Players">
+      {rotation.changed && <p className="callout">Your changes to the rotation aren't applied yet, and aren't in this table. Go back to the picture to apply them.</p>}
+      <Table rows={players} columns={[...PLAYER, ["minutes_target", "Minutes", { digits: 0 }], ["starter", "Starter", { show: (v) => (v ? "Yes" : "") }], ["GP", "GP"],
+        ["MPG", "MPG", { digits: 1 }], ["PPG", "PPG", { digits: 1 }], ["RPG", "RPG", { digits: 1 }], ["APG", "APG", { digits: 1 }], ["weight_lb", "Weight"], ["stars", "Stars"],
+        ["transfer_from", "Transfer from", { left: true }], ["honors", "Honors", { left: true }], ...ratingColumns]} />
     </Card>
   );
 }

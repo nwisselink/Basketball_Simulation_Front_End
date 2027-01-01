@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download } from "../components/Download.jsx";
 import { Notice } from "../components/Notice.jsx";
 import { Card, Select, Several, Tabs } from "../components/ui.jsx";
-import { Advanced, Floor, Lineups, Matchups, Opponent, Playbook, Possessions, Results, Shots } from "./tabs.jsx";
+import { Advanced, Floor, Gravity, Lineups, Matchups, Opponent, Playbook, Possessions, Results, Shots } from "./tabs.jsx";
 import { useLab } from "./useLab.js";
 
 /** url: where to ask, for a career or a dataset. exportPath(team). opponent({ask, info}): another way to draw Opponent prep, or null.
@@ -48,7 +48,7 @@ function Dynasty({ url, version, team, setTeam, exportPath, opponent }) {
           has.possessions && ["Possessions", () => <Possessions ask={ask} />], has.shots && ["Shots", () => <Shots ask={ask} />],
           has.lineups && ["Lineups", () => <Lineups ask={ask} />], has.games && ["Matchups", () => <Matchups ask={ask} uploaded />],
           has.games && Object.keys(all.opponents).length > 0 && ["Opponent prep", () => <AnyOpponent ask={ask} info={info} />],
-        ] : [["Possessions", () => <Possessions ask={ask} />], ["Floor maps", () => <Floor ask={ask} />], ["Advanced stats", () => <Advanced ask={ask} />],
+        ] : [["Possessions", () => <Possessions ask={ask} />], ["Floor maps", () => <Floor ask={ask} />], ["Gravity maps", () => <Gravity ask={ask} />], ["Advanced stats", () => <Advanced ask={ask} />],
           ["Playbook", () => <Playbook ask={ask} />], ["Lineups", () => <Lineups ask={ask} />], ["Matchups", () => <Matchups ask={ask} />],
           ["Opponent prep", () => opponent?.({ ask, info }) || <AnyOpponent ask={ask} info={info} />]]} />
       )}

@@ -8,10 +8,15 @@
   },
   "scripts": {
     "dev": "vite",
+    "local": "node scripts/local.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/graduate": "^6.0.2",
+    "@fontsource/sofia-sans": "^6.0.1",
+    "@fontsource/sofia-sans-extra-condensed": "^6.0.1",
+    "@fontsource/sofia-sans-semi-condensed": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

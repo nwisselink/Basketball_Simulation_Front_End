@@ -1,4 +1,4 @@
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, useLoad } from "./api.js";
 import Career from "./career/Career.jsx";
 import { Notice } from "./components/Notice.jsx";
@@ -27,21 +27,24 @@ export default function App() {
   return <Pages key={user?.id} />; // somebody else starts afresh
 }
 
+const EXHIBITION = [["/simulate", "Single game"], ["/live", "Coach one game"], ["/teams", "Starting teams"]];
+
 function Pages() {
+  const { pathname } = useLocation();
+  const exhibition = EXHIBITION.some(([path]) => pathname === path || pathname.startsWith(`${path}/`));
   return (
     <>
       <header className="top">
         <Link to="/" className="brand">Basketball Simulation</Link>
         <nav aria-label="Main">
           <NavLink to="/careers">Careers</NavLink>
-          <NavLink to="/simulate">Single game</NavLink>
-          <NavLink to="/live">Coach one game</NavLink>
-          <NavLink to="/teams">Starting teams</NavLink>
+          <Link to="/simulate" className={exhibition ? "active" : ""}>Exhibition</Link>
           <NavLink to="/lab">Analytics lab</NavLink>
           {hasLogin && <NavLink to="/account">Account</NavLink>}
         </nav>
       </header>
       <main>
+        {exhibition && <nav className="inside-app" aria-label="Exhibition">{EXHIBITION.map(([path, name]) => <NavLink key={path} to={path}>{name}</NavLink>)}</nav>}
         <Routes>
           <Route path="/" element={<Careers />} />
           <Route path="/careers" element={<Careers />} />

@@ -97,6 +97,31 @@ export function NumberCell({ label, value, onChange, max, step = 1, disabled }) 
   );
 }
 
+/** A small number with buttons to change it, or to type in. */
+export function Stepper({ label, value, onChange, max, disabled }) {
+  const to = (v) => onChange(Math.min(max, Math.max(0, v)));
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <button type="button" aria-label={`${label}: one less`} disabled={disabled || value <= 0} onClick={() => to(Math.ceil(value) - 1)}>−</button>
+      <NumberCell label={label} value={value} max={max} disabled={disabled} onChange={to} />
+      <button type="button" aria-label={`${label}: one more`} disabled={disabled || value >= max} onClick={() => to(Math.floor(value) + 1)}>+</button>
+    </div>
+  );
+}
+
+/** Whether a page shows its picture or the full table. Remembered in this browser. */
+export function useNumbers(page) {
+  const key = `numbers:${page}`;
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(key) === "1"; } catch { return false; } });
+  const button = (
+    <button type="button" className="numbers" aria-pressed={on} onClick={() => {
+      setOn(!on);
+      try { localStorage.setItem(key, on ? "0" : "1"); } catch { /* only for this visit */ }
+    }}>{on ? "Back to the picture" : "All numbers"}</button>
+  );
+  return [on, button];
+}
+
 function text(row, column) {
   const v = row[column.key];
   if (column.show) return column.show(v, row);
