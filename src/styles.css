@@ -180,6 +180,65 @@ main:has(.career) { max-width: none; padding: 0; }
 .last-games .lost i { bottom: auto; top: 50%; background: var(--bad); }
 .last-games a { color: inherit; text-decoration: none; font: 800 1.25rem/1.1 var(--big); }
 .last-games a:hover { text-decoration: underline; }
+/* Roster and recruiting */
+.title { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+.title h1 { margin: 0; }
+.numbers { border: 2px solid var(--text); font-weight: 600; }
+.track { display: block; height: 10px; background: var(--border); min-width: 0; }
+.track b { display: block; height: 100%; background: var(--accent); }
+.stepper { display: inline-flex; }
+.stepper button { width: 38px; height: 38px; padding: 0; font-size: 1.2rem; line-height: 1; }
+.stepper input.cell { width: 3.1rem; height: 38px; text-align: center; border-inline: 0; font: 800 1.3rem/1 var(--big); appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { display: none; }
+.squad { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
+.home-floor { display: block; width: 100%; }
+.home-floor .board { fill: #d8aa6d; opacity: .45; }
+.home-floor .paint { fill: none; stroke: #fffaf0; stroke-width: 4; }
+.home-floor .rim { fill: #fffaf0; stroke: #c9400a; stroke-width: 4; }
+.shirt { stroke: var(--team-2); stroke-width: 5; stroke-linejoin: round; }
+.digits { font-family: var(--jersey); }
+text.digits { font-size: 42px; text-anchor: middle; }
+.starter { cursor: pointer; }
+.starter > text { font-family: var(--stats); font-weight: 600; text-anchor: middle; fill: #14181a; }
+.starter:focus { outline: none; }
+.plate { fill: #fffaf0; }
+.ring { fill: none; }
+.starter:is(:hover, :focus-visible, .on) .ring { stroke: #14181a; stroke-width: 4; }
+.player-card { margin: 0; padding: 1.3rem; }
+.top-line { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-bottom: 1rem; }
+.top-line h2 { font-size: 2.2rem; margin: 0; }
+.top-line p { margin: .2rem 0 .7rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
+.facts span { display: flex; flex-direction: column; font-size: .82rem; color: var(--quiet); }
+.facts strong { font: 800 1.9rem/1 var(--big); color: var(--text); }
+.rated, .minutes, .recruits ul { list-style: none; margin: 0; padding: 0; }
+.rated { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .25rem 1.5rem; margin-bottom: 1rem; }
+.rated li { display: grid; grid-template-columns: 4.3rem minmax(0, 1fr) 1.6rem; gap: .5rem; align-items: center; font-size: .9rem; }
+.ask select { width: auto; max-width: 100%; }
+.minutes li { display: grid; grid-template-columns: 2.2rem minmax(120px, 210px) minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .25rem .4rem; border-bottom: 1px solid var(--border); }
+.minutes .on { background: var(--on); }
+button.who { display: block; margin: 0; border: 0; background: none; padding: .4rem 0; text-align: left; font-weight: 600; }
+button.who:hover { text-decoration: underline; }
+.filters .numbers { margin: 1.5rem 0 0 auto; }
+.budget { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; gap: .5rem 1.3rem; align-items: center; margin: 0 0 1.2rem; }
+.budget strong { font: 800 2.2rem/1 var(--big); }
+.budget .track { height: 14px; }
+.recruits { display: grid; grid-template-columns: repeat(var(--columns), minmax(186px, 1fr)); gap: .8rem; align-items: start; padding-bottom: .5rem; }
+.recruits h2 { display: flex; justify-content: space-between; font-size: 1.4rem; border-bottom: 3px solid var(--text); padding-bottom: .35rem; }
+.recruits section:last-child h2 { border-color: var(--accent); }
+.recruits section > button { width: 100%; }
+.recruit { background: var(--page); padding: .7rem; margin-bottom: .6rem; }
+.recruit.target { box-shadow: inset 0 0 0 2px var(--accent); }
+.recruit.signed { background: var(--team); color: var(--team-text); box-shadow: inset 0 0 0 1px var(--button-edge); }
+.recruit h3 { margin: 0; }
+.recruit p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.weekly { display: flex; align-items: center; justify-content: space-between; gap: .3rem; margin: .5rem 0; font-size: .9rem; }
+.recruit summary { margin: 0; font-size: .9rem; }
+.recruit dl { margin: .4rem 0 0; font-size: .88rem; }
+.recruit dl div { display: flex; justify-content: space-between; gap: .6rem; align-items: center; padding: .2rem 0; border-top: 1px solid var(--border); }
+.recruit dt { color: var(--quiet); }
+.recruit dd { margin: 0; text-align: right; }
+.save-bar { position: sticky; bottom: 0; z-index: 3; background: var(--surface); padding: .7rem 0; border-top: 1px solid var(--border); }
 .halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 0 1rem; align-items: start; }
 
 .message, .callout { border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 0; background: var(--surface); padding: .6rem .8rem; margin: 0 0 1rem; }
@@ -411,7 +470,7 @@ button.link:focus-visible { outline: 2px solid var(--accent); }
 .habits { margin-bottom: 1rem; }
 .habits > div { display: grid; grid-template-columns: minmax(0, 1fr) 80px 7.6rem; gap: .7rem; align-items: center; padding: .12rem 0; }
 
-@media (max-width: 1050px) { .designer { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1050px) { .designer, .squad { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .columns, .career { grid-template-columns: minmax(0, 1fr); }
   .career { gap: 0; padding: 1rem 1rem 6rem; }
@@ -428,6 +487,12 @@ button.link:focus-visible { outline: 2px solid var(--accent); }
   .across a { flex: none; padding: .55rem .7rem; }
   .across a.active { background: none; box-shadow: inset 0 -3px var(--accent); }
   .next-game { grid-template-columns: 1fr 1fr; }
+  .minutes li { grid-template-columns: 1.8rem minmax(0, 1fr) auto; gap: .5rem; }
+  .minutes .track { display: none; }
+  .budget { grid-template-columns: 1fr; }
+  .recruits section { order: var(--place); } /* the favorites first, where only one or two columns fit */
+  .top-line { grid-template-columns: 78px minmax(0, 1fr); }
+  .save-bar { bottom: 3.3rem; }
   .arena { grid-column: 1 / -1; grid-row: 2; }
   .plays ol { max-height: 360px; }
 }

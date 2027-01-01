@@ -60,11 +60,11 @@ export function NilBudget({ nil, auto }) {
     <>
       <Metrics items={[["NIL budget", money(nil.budget)], ["Keeping players", money(nil.retention)], ["Signed recruits", money(nil.signed)],
         ["Offers out", money(nil.offers)], ["Left", money(nil.left)]]} />
-      {auto ? <p className="quiet">Your assistants make the NIL offers. Turn off automatic recruiting to make them all yourself. You can still change any of them in the table.</p> : (
+      {auto ? <p className="quiet">Your assistants make the NIL offers. Turn off automatic recruiting to make them all yourself. You can still change any of them below.</p> : (
         <p>
           <Check label="Make the NIL offers myself" value={nil.mode === "manual"} onChange={(on) => act("PATCH", "settings/options", { nil: on ? "manual" : "auto" })} />
           <small>{nil.mode === "manual" ? "You set every offer, and the deals that keep your own players (NIL page)."
-            : "Your staff spends the money, but you can change any offer in the table. What you set stays."} Interest from money tops out at 125% of market value.</small>
+            : "Your staff spends the money, but you can change any offer below. What you set stays."} Interest from money tops out at 125% of market value.</small>
         </p>
       )}
     </>
