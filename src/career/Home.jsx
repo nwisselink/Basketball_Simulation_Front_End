@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { Card, Metrics, Table } from "../components/ui.jsx";
+import { Card, Metrics } from "../components/ui.jsx";
 import { DASH, signed, words } from "../format.js";
 import { Column } from "./News.jsx";
-import { PageLink, Page, teamColumn, useCareer } from "./context.jsx";
+import { Forecast, LastGames, NextGame } from "./Ahead.jsx";
+import { PageLink, Page, useCareer } from "./context.jsx";
 import { RecruitingNews, Signing } from "./recruiting/shared.jsx";
 
 export function PlayButtons({ buttons }) {
@@ -17,11 +18,11 @@ export function PlayButtons({ buttons }) {
   );
 }
 
-function CoachButton() {
+export function CoachButton({ className = "main" }) {
   const { job, slug } = useCareer();
   const go = useNavigate();
   return (
-    <button type="button" className="main" title="Play up to your next game and coach it live."
+    <button type="button" className={className} title="Play up to your next game and coach it live."
       onClick={async () => { if ((await job("live"))?.live) go(`/careers/${slug}/live`); }}>Coach next game</button>
   );
 }
@@ -101,14 +102,13 @@ function Now({ d }) {
     <Card title="Regular season">
       <label className="season-progress">{s.rounds_played} of {s.rounds_total} dates played
         <progress value={s.rounds_played / Math.max(1, s.rounds_total)} /></label>
-      <PlayButtons buttons={[["coach"], ["next_game", "Play next game"], ["next_date", "Play next date (all teams)"],
+      <PlayButtons buttons={[["next_game", "Play next game"], ["next_date", "Play next date (all teams)"],
         ["regular_season", "Sim rest of regular season"]]} />
     </Card>
   );
 }
 
-const GAME = [["date", "Date", { left: true }], teamColumn("opponent", "Opponent", "opponent_id"), ["site", "Site"]];
-const TYPE = ["type", "Type", { left: true, show: (v) => words(v) }];
+const event = (league) => (g) => (g.type === "ncaa" ? `${league} Tournament${g.round ? `, ${g.round}` : ""}` : `${words(g.type)}${/conference$/.test(g.type) ? " game" : ""}`);
 
 export default function Home() {
   const { shell } = useCareer();
@@ -116,28 +116,26 @@ export default function Home() {
   return (
     <>
       <h1 className="hidden">Home</h1>
-      <Card>
-        <Metrics items={[["Record", s.record], ["Conference", s.conf_record, `${s.conf_place} of ${s.conf_size}`],
-          ["Media poll", s.poll_rank ? `#${s.poll_rank}` : "Unranked"], ["National rank (SRS)", s.srs_rank ? `#${s.srs_rank}` : DASH],
-          ["Rating (SRS)", signed(s.srs)], ["Prestige", s.prestige === null ? DASH : Math.round(s.prestige)]]} />
-      </Card>
       <Page path="home">
         {(d) => (
           <>
+            <NextGame games={d.upcoming} event={event(shell.league)} />
+            {["regular_season", "postseason"].includes(shell.phase) && <Forecast games={d.upcoming} />}
             {d[shell.phase === "postseason" ? "postseason" : shell.phase === "season_complete" ? "finished" : "played"] && <Now d={d} />}
             <Recruits r={d.recruiting} />
             {d.signing && <Card title="Signing day results"><Signing report={d.signing} /></Card>}
+            <div className="halves">
+              <Card title="Last five">{d.played.length ? <LastGames rows={d.played} /> : <p className="quiet">No games yet.</p>}</Card>
+              <Card title="Where you stand">
+                <Metrics items={[["Conference", `${s.conf_place} of ${s.conf_size}`], ["National rank (SRS)", s.srs_rank ? `#${s.srs_rank}` : DASH],
+                  ["Rating (SRS)", signed(s.srs)], ["Prestige", s.prestige === null ? DASH : Math.round(s.prestige)]]} />
+              </Card>
+            </div>
             {d.column && (
               <Card title={`Around the league: ${d.column.title}`} actions={<PageLink to="news">All the news</PageLink>}>
                 <Column column={d.column} most={4} />
               </Card>
             )}
-            <div className="halves">
-              <Card title="Recent results">
-                <Table rows={d.played} id="game_index" columns={[...GAME, ["result", "Result"], ["score", "Score"], TYPE]} empty="No games yet." />
-              </Card>
-              <Card title="Up next"><Table rows={d.upcoming} id="date" columns={[...GAME, TYPE]} empty="Nothing scheduled." /></Card>
-            </div>
             {d.news.length > 0 && <Card title="Recruiting news"><RecruitingNews news={d.news} /></Card>}
           </>
         )}

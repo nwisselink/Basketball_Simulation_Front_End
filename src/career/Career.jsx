@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { call, finish } from "../api.js";
 import { Notice } from "../components/Notice.jsx";
-import { CareerContext } from "./context.jsx";
+import { CareerContext, PageLink, usePage } from "./context.jsx";
+import { dress } from "./colors.js";
 import Awards from "./Awards.jsx";
 import Development from "./Development.jsx";
 import Draft from "./Draft.jsx";
 import Gameplan from "./Gameplan.jsx";
 import History from "./History.jsx";
-import Home from "./Home.jsx";
+import Home, { CoachButton } from "./Home.jsx";
 import Lab from "./CareerLab.jsx";
 import Live from "./Live.jsx";
 import Media from "./Media.jsx";
@@ -33,8 +34,13 @@ const PAGES = [
   ["stats", "Stats", Stats], ["awards", "Awards", Awards], ["draft", "NBA Draft", Draft], ["recruiting", "Recruiting", Recruiting],
   ["nil", "NIL", Nil, (s) => s.nil], ["lab", "Analytics lab", Lab], ["history", "History", History], ["settings", "Settings", Settings],
 ];
-// What a casual coach needs. The other pages are under More.
+// What a casual coach needs. The other pages of a section are under More.
 const CASUAL = ["", "news", "live", "roster", "schedule", "teams", "standings", "postseason", "recruiting", "settings"];
+// The navigation: sections, and the pages in them. The first page is the one a section opens.
+const SECTIONS = [
+  ["Home", [""]], ["Team", ["roster", "development", "nil", "history"]], ["Games", ["schedule", "gameplan", "playbook", "live"]], ["Recruiting", ["recruiting"]],
+  ["League", ["standings", "news", "polls", "postseason", "stats", "awards", "draft", "teams"]], ["Lab", ["lab"]],
+];
 const PHASES = { regular_season: "Regular season", postseason: "Postseason", season_complete: "Season complete", recruiting: "Offseason" };
 
 export default function Career() {
@@ -51,6 +57,37 @@ function Working({ job }) {
         <small>You can leave this open. It keeps going if you close the page.</small>
       </div>
     </div>
+  );
+}
+
+/** The one thing to do next, whatever the time of year. */
+function NextStep({ shell, job }) {
+  const { data: postseason } = usePage(shell.phase === "postseason" && !shell.live ? "postseason" : null);
+  if (shell.live) return <PageLink className="go" to="live">Back to the game</PageLink>;
+  if (shell.phase === "season_complete") return <button type="button" className="go" onClick={() => job("offseason")}>Start the offseason</button>;
+  if (shell.phase === "recruiting") return <PageLink className="go" to="recruiting">Sign your class</PageLink>;
+  if (shell.phase === "postseason" && !postseason?.state?.alive) return <PageLink className="go" to="postseason">See the brackets</PageLink>;
+  return <CoachButton className="go" />;
+}
+
+function TeamBar({ shell, job, now }) {
+  const s = shell.summary;
+  return (
+    <header className="team-bar">
+      <strong className="school">{shell.team.name}<br />{shell.team.mascot}</strong>
+      <dl>
+        <div><dd>{s.record.replace("-", "–")}</dd><dt>season</dt></div>
+        <div><dd>{s.conf_record.replace("-", "–")}</dd><dt>conference</dt></div>
+        <div><dd>{s.poll_rank ? `No. ${s.poll_rank}` : "Unranked"}</dd><dt>media poll</dt></div>
+        <div><dd>{s.season}</dd><dt>{PHASES[shell.phase].toLowerCase()}</dt></div>
+      </dl>
+      <NextStep shell={shell} job={job} />
+      <PageLink className={`gear${now === "settings" ? " active" : ""}`} to="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" /><circle cx="12" cy="12" r="7" />
+          <path d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5" /></svg>
+        <span className="hidden">Settings</span>
+      </PageLink>
+    </header>
   );
 }
 
@@ -117,28 +154,37 @@ function Open({ slug }) {
 
   if (error) return <><Notice error={error} /><Link className="button" to="/careers">All careers</Link></>;
   if (!shell) return working ? <Working job={working} /> : <p className="quiet">Opening the career…</p>;
-  const s = shell.summary;
-  const pages = PAGES.filter(([, , , shown]) => !shown || shown(shell));
-  const main = shell.mode === "Casual" ? pages.filter(([path]) => CASUAL.includes(path)) : pages;
-  const rest = pages.filter((p) => !main.includes(p));
-  const links = (list) => list.map(([path, name]) => (
-    <NavLink key={path} to={`/careers/${slug}${path && `/${path}`}`} end={!path}>{name}{path === "live" && shell.live && " •"}</NavLink>
+  const now = pathname.split("/")[3] ?? "";
+  const pages = new Map(PAGES.filter(([, , , shown]) => !shown || shown(shell)).map(([path, name]) => [path, name]));
+  const sections = SECTIONS.map(([name, paths]) => [name, paths.filter((p) => pages.has(p))]);
+  const here = sections.find(([, paths]) => paths.includes(now));
+  const inMain = (path) => shell.mode !== "Casual" || CASUAL.includes(path) || here[1].length === 1;
+  const to = (path) => `/careers/${slug}${path && `/${path}`}`;
+  const links = (list) => list.map((path) => (
+    <NavLink key={path} to={to(path)} end={!path}>{pages.get(path)}{path === "live" && shell.live && " •"}</NavLink>
   ));
+  const [main, rest] = here ? [here[1].filter(inMain), here[1].filter((p) => !inMain(p))] : [[], []];
+  const inside = here?.[1].length > 1 && (
+    <>
+      {links(main)}
+      {rest.length > 0 && <details open={rest.includes(now)} key={rest.includes(now)}><summary>More</summary>{links(rest)}</details>}
+    </>
+  );
   return (
     <CareerContext.Provider value={value}>
-      <div className="career" style={{ "--team": shell.team.colors[0] }}>
-        <aside>
-          <div className="who">
-            <strong>{shell.team.name} {shell.team.mascot}</strong>
-            <span>{s.record}{s.poll_rank && `, #${s.poll_rank}`}</span>
-            <small>{s.season} · {PHASES[shell.phase]}</small>
-          </div>
-          <nav aria-label="Career">
-            {links(main)}
-            {rest.length > 0 && <details open={rest.some(([path]) => pathname.split("/")[3] === path)}><summary>More</summary>{links(rest)}</details>}
-          </nav>
-        </aside>
+      <div className="wears" style={dress(shell.team.colors)}>
+      <TeamBar shell={shell} job={value.job} now={now} />
+      <div className="career">
+        <nav className="rail" aria-label="Career">
+          {sections.map(([name, paths]) => (
+            <div key={name}>
+              <Link className={here?.[0] === name ? "section active" : "section"} to={to(paths[0])} aria-current={now === paths[0] ? "page" : undefined}>{name}</Link>
+              {here?.[0] === name && inside && <div className="inside">{inside}</div>}
+            </div>
+          ))}
+        </nav>
         <div className="page">
+          {inside && <nav className="inside across" aria-label={here[0]}>{links(here[1])}</nav>}
           {step && <Tour step={step} onStep={tour} />}
           {message && (
             <div className={`message ${message.kind}`} role={message.kind === "error" ? "alert" : "status"}>
@@ -153,6 +199,7 @@ function Open({ slug }) {
         </div>
       </div>
       {working && <Working job={working} />}
+      </div>
     </CareerContext.Provider>
   );
 }

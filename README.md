@@ -14,6 +14,17 @@ pip install nodejs-wheel
 
 `node` and `npm` then work wherever that environment is activated.
 
+## Try it without a login
+
+With the backend's repository in the folder next to this one (or its place in `BACKEND_DIR`), after `npm install`:
+
+```
+npm run local
+```
+
+This starts the backend and the app together and opens the game, with the login off even if `.env.local` sets one. The first time it
+makes the backend's Python environment (`.venv`, Python 3.12), which takes a few minutes. Ctrl+C stops both.
+
 ## Run it
 
 The backend first, from a copy of its repository:
