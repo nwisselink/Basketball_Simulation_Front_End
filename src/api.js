@@ -99,6 +99,7 @@ export const api = {
   removeNames: (key) => call("DELETE", `/names/${encodeURIComponent(key)}`),
   renameCareer: (slug, names) => call("PUT", `/careers/${encodeURIComponent(slug)}/settings/names`, { names }),
   playbook: () => call("GET", "/playbook"),
+  device: async () => (await send("GET", "/device")).arrayBuffer(),
   live: {
     start: (matchup) => call("POST", "/live", matchup),
     get: (id) => call("GET", `/live/${encodeURIComponent(id)}`),

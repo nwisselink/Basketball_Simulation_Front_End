@@ -6,6 +6,7 @@ import { hasLogin, useLogin } from "./login.js";
 import Careers from "./pages/Careers.jsx";
 import Dataset from "./pages/Dataset.jsx";
 import Datasets from "./pages/Datasets.jsx";
+import DeviceTest from "./pages/DeviceTest.jsx";
 import LiveGame from "./pages/LiveGame.jsx";
 import LiveStart from "./pages/LiveStart.jsx";
 import Login, { Account, NewPassword } from "./pages/Login.jsx";
@@ -57,6 +58,7 @@ function Pages() {
           <Route path="/simulate" element={<WithLeague page={Simulate} />} />
           <Route path="/live" element={<WithLeague page={LiveStart} />} />
           <Route path="/live/:id" element={<WithLeague page={LiveGame} />} />
+          <Route path="/device-test" element={<WithLeague page={DeviceTest} />} />
           <Route path="/teams" element={<WithLeague page={Teams} />} />
           <Route path="/teams/:id" element={<Team />} />
           <Route path="/preferences" element={<Preferences />} />
