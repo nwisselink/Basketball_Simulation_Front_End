@@ -114,7 +114,7 @@ export function Forecast({ games }) {
         )}
         {experts > 0 && !brackets.selected && (
           <div>
-            <span>{shell.league} Tournament</span><strong>{field?.brackets ?? 0} of {experts}</strong>
+            <span>{shell.tournament}</span><strong>{field?.brackets ?? 0} of {experts}</strong>
             <small>{field ? `experts have you in, average seed ${field.average_seed.toFixed(1)}` : "experts have you in the field"}. <PageLink to="polls">Brackets</PageLink></small>
           </div>
         )}

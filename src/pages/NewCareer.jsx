@@ -5,11 +5,12 @@ import { FineTune, FOG, ModePicker, MoreButton, NamesPicker, OpponentsPicker, Vo
 import { setTour } from "../career/tour.js";
 import { Notice } from "../components/Notice.jsx";
 import { Card, Check, Select, Slider } from "../components/ui.jsx";
+import { preferences } from "../preferences.js";
 
 export default function NewCareer() {
   const go = useNavigate();
   const [season, setSeason] = useState("");
-  const [names, setNames] = useState("default");
+  const [names, setNames] = useState(() => preferences().names);
   const [data, setData] = useState(null); // what there is to choose from, for this season and these names
   const [taken, setTaken] = useState(null); // the careers there are
   const [error, setError] = useState(null);
@@ -21,7 +22,11 @@ export default function NewCareer() {
 
   useEffect(() => {
     let current = true;
-    api.newCareer(season, names).then((d) => { if (current) { setData(d); setError(null); } }, (e) => current && setError(e.message));
+    api.newCareer(season, names).then((d) => { if (current) { setData(d); setError(null); } }, (e) => {
+      if (!current) return;
+      if (e.status === 422 && names === preferences().names && names !== "default") setNames("default"); // removed, or somebody else's
+      else setError(e.message);
+    });
     return () => { current = false; };
   }, [season, names]);
   useEffect(() => { api.careers().then((c) => setTaken(c.map((x) => x.slug)), () => setTaken([])); }, []);

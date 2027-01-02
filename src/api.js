@@ -94,7 +94,10 @@ export const api = {
   newCareer: (season, names) => call("GET", `/new-career${query({ season, names })}`),
   startCareer: (career) => call("POST", "/careers", career),
   deleteCareer: (slug) => call("DELETE", `/careers/${encodeURIComponent(slug)}`),
+  names: () => call("GET", "/names/uploaded"),
   uploadNames: (file) => call("POST", "/names", file),
+  removeNames: (key) => call("DELETE", `/names/${encodeURIComponent(key)}`),
+  renameCareer: (slug, names) => call("PUT", `/careers/${encodeURIComponent(slug)}/settings/names`, { names }),
   playbook: () => call("GET", "/playbook"),
   live: {
     start: (matchup) => call("POST", "/live", matchup),
