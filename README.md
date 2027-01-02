@@ -30,6 +30,17 @@ makes the backend's Python environment (`.venv`, Python 3.12), which takes a few
 **Preferences** at the top has light and dark, the size of the text, an easier typeface, stronger contrast, and the team names. They are kept in
 the browser. For the real schools, conferences and tournaments, upload `name_packs/real_teams.json` from the backend's repository there.
 
+## Terms and tracking
+
+`/terms` and `/tracking`, linked at the bottom of every page, are placeholders (`src/pages/Legal.jsx`): write the real texts before the game goes public.
+Nothing is tracked. `src/tracking.js` is the one place to connect a service for visitor statistics.
+
+## Security
+
+The built page may only load from and talk to itself, `VITE_API_URL` and `VITE_SUPABASE_URL` (a Content-Security-Policy, made in `vite.config.js`), so something
+new, such as a service for visitor statistics, has to be added there. The other security headers are in `vercel.json`. A build with a secret key or a database password
+in it stops. `public/robots.txt` keeps search engines out of people's own pages; it is a request, and the login is what protects them.
+
 ## Games on the player's device (an experiment)
 
 `/device-test`, which nothing links to, plays the same single games in the browser and on the server and compares them. The browser runs the
@@ -86,7 +97,9 @@ src/login.js            logging in with Supabase, and the token for the backend
 src/career/             careers: Career.jsx is the frame with the list of pages, context.jsx how a page reads and changes
                         the career, then one file per page; recruiting/ has the two recruiting boards.
                         tour.js has the steps of the walkthrough, Tour.jsx draws it. options.jsx has the modes and the difficulty.
+                        Moment.jsx has the year's steps, its milestones and the stakes of a game, NextSeason.jsx next season's schedule.
                         Playbook.jsx is the play designer and the library, PlayCourt.jsx its court, Defense.jsx the same for defenses
+src/components/Bracket.jsx   tournament brackets, played or projected
 src/lab/                the analytics lab, for careers and uploaded data; charts.jsx draws the maps
 src/pages/              the login, saved careers, a new career, single games, and the datasets of the lab (Datasets.jsx, Dataset.jsx)
 src/components/         tables, tabs and inputs (ui.jsx), the court (Court.jsx), the call sheet (CallSheet.jsx), box score; live/ has the parts of a live game

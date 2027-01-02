@@ -38,7 +38,7 @@ export default function Settings() {
                 <Names key={d.names} d={d} />
               </>
             )}
-            <p className="quiet path">This career is saved in {shell.file}.</p>
+            {shell.file && <p className="quiet path">This career is saved in {shell.file}.</p>}
           </>
         )}
       </Page>
