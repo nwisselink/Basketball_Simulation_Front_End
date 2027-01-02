@@ -6,12 +6,14 @@ import { hasLogin, useLogin } from "./login.js";
 import Careers from "./pages/Careers.jsx";
 import Dataset from "./pages/Dataset.jsx";
 import Datasets from "./pages/Datasets.jsx";
+import DeviceTest from "./pages/DeviceTest.jsx";
 import LiveGame from "./pages/LiveGame.jsx";
 import LiveStart from "./pages/LiveStart.jsx";
 import Login, { Account, NewPassword } from "./pages/Login.jsx";
 import NewCareer from "./pages/NewCareer.jsx";
 import Simulate from "./pages/Simulate.jsx";
 import Team from "./pages/Team.jsx";
+import Preferences from "./pages/Preferences.jsx";
 import Teams from "./pages/Teams.jsx";
 
 export default function App() {
@@ -40,6 +42,7 @@ function Pages() {
           <NavLink to="/careers">Careers</NavLink>
           <Link to="/simulate" className={exhibition ? "active" : ""}>Exhibition</Link>
           <NavLink to="/lab">Analytics lab</NavLink>
+          <NavLink to="/preferences">Preferences</NavLink>
           {hasLogin && <NavLink to="/account">Account</NavLink>}
         </nav>
       </header>
@@ -55,8 +58,10 @@ function Pages() {
           <Route path="/simulate" element={<WithLeague page={Simulate} />} />
           <Route path="/live" element={<WithLeague page={LiveStart} />} />
           <Route path="/live/:id" element={<WithLeague page={LiveGame} />} />
+          <Route path="/device-test" element={<WithLeague page={DeviceTest} />} />
           <Route path="/teams" element={<WithLeague page={Teams} />} />
           <Route path="/teams/:id" element={<Team />} />
+          <Route path="/preferences" element={<Preferences />} />
           {hasLogin && <Route path="/account" element={<Account />} />}
           <Route path="*" element={<p>There is no such page. <Link to="/">Go to your careers</Link></p>} />
         </Routes>

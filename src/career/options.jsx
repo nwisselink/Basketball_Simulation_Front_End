@@ -126,15 +126,15 @@ export function VolatilityPicker({ upsets, value, onChange }) {
   );
 }
 
-/** Names of schools and conferences, with a way to add your own. packs: {key: title} */
-export function NamesPicker({ packs, value, onChange, onAdded, now }) {
+/** A file with names of schools, conferences and tournaments. onAdded gets all there are now, {key: title}, and the key of the new ones. */
+export function UploadNames({ onAdded }) {
   const file = useRef(null);
   const [state, setState] = useState({});
   async function add() {
+    if (!file.current.files.length) return;
     try {
       const { key, names } = await api.uploadNames(file.current.files[0]);
-      onAdded(names);
-      onChange(key);
+      onAdded(names, key);
       setState({ added: names[key] });
     } catch (e) {
       setState({ error: e.message });
@@ -143,15 +143,28 @@ export function NamesPicker({ packs, value, onChange, onAdded, now }) {
   }
   return (
     <>
-      <Select label="Team names" value={value} options={[...(now ? [["", `Now: ${now}`]] : []), ...Object.entries(packs)]} onChange={onChange}
-        hint="Schools, conferences, the league and colors. Every set has the same teams, ratings and prestige." />
+      <label className="field"><span>Names file (.json)</span>
+        <input ref={file} type="file" accept=".json,application/json" onChange={add} /></label>
+      <Notice error={state.error} />
+      {state.added && <p role="status">Added {state.added}.</p>}
       <details>
-        <summary>Upload other names</summary>
+        <summary>Make your own file</summary>
         <p className="quiet">Download the default file, change the names and colors, and upload it. Keep the ids. Teams you leave out keep their default names.</p>
         <p><Download className="" path="/names">Download the default file</Download></p>
-        <input ref={file} type="file" accept=".json,application/json" aria-label="Names file" onChange={add} />
-        <Notice error={state.error} />
-        {state.added && <p role="status">Added {state.added}.</p>}
+      </details>
+    </>
+  );
+}
+
+/** Names of schools and conferences, with a way to add your own. packs: {key: title} */
+export function NamesPicker({ packs, value, onChange, onAdded, now }) {
+  return (
+    <>
+      <Select label="Team names" value={value} options={[...(now ? [["", `Now: ${now}`]] : []), ...Object.entries(packs)]} onChange={onChange}
+        hint="Schools, conferences, tournaments, the league and colors. Every set has the same teams, ratings and prestige." />
+      <details>
+        <summary>Upload other names</summary>
+        <UploadNames onAdded={(names, key) => { onAdded(names); onChange(key); }} />
       </details>
     </>
   );

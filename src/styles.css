@@ -23,6 +23,22 @@
   --jersey: Graduate, Rockwell, Georgia, serif;
   font: 16px/1.5 "Sofia Sans", system-ui, sans-serif;
 }
+/* Preferences: src/preferences.js puts them on <html>. The big and narrow typefaces have a readable twin of about the same width */
+@font-face { font-family: "Readable Big"; font-weight: 700 900; size-adjust: 74%; src: url("@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-size="115"] { font-size: 18.4px; }
+[data-size="130"] { font-size: 20.8px; }
+[data-size="150"] { font-size: 24px; }
+[data-easy="true"] { --big: "Readable Big", Verdana, sans-serif; --stats: "Atkinson Hyperlegible", Verdana, sans-serif; --jersey: "Atkinson Hyperlegible", Verdana, sans-serif;
+  font-family: "Atkinson Hyperlegible", Verdana, sans-serif; line-height: 1.7; word-spacing: .06em; }
+[data-contrast="true"] {
+  --text: light-dark(#000000, #ffffff); --quiet: var(--text); --border: light-dark(#5c6569, #8d979c);
+  --accent: light-dark(#0c438a, #a9d0ff); --good: light-dark(#0d5527, #93e5ae); --warn: light-dark(#5f3d00, #f5cf7c); --bad: light-dark(#8c1214, #ffb3b3);
+}
+[data-contrast="true"] .wears { --accent: light-dark(color-mix(in srgb, var(--mark-day) 60%, #000), color-mix(in srgb, var(--mark-night) 60%, #fff)); }
+[data-contrast="true"] :focus-visible { outline-width: 3px; }
+[data-contrast="true"] :is(button:disabled, tr.out) { opacity: .75; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text); }
 a { color: var(--accent); }
@@ -36,7 +52,7 @@ small { font-size: .82rem; font-weight: 400; }
 
 .top { display: flex; flex-wrap: wrap; gap: .4rem 2rem; align-items: center; padding: .8rem 1.2rem; background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { font: 800 1.5rem/1 var(--big); color: var(--text); text-decoration: none; }
-nav { display: flex; gap: 1.2rem; }
+nav { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
 nav a { color: var(--quiet); text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
 nav a.active { color: var(--text); border-color: var(--accent); }
 main { max-width: 1320px; margin: 0 auto; padding: 1.2rem; }
@@ -56,7 +72,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
 fieldset .row { margin: .4rem 0 0; }
 fieldset .check { margin-top: 0; }
 summary { cursor: pointer; margin-bottom: .8rem; color: var(--accent); }
-input[type="file"] { max-width: 100%; }
+input[type="file"] { font: inherit; max-width: 100%; }
+input[type="file"]::file-selector-button { font: inherit; }
 .field.wide { flex-basis: 420px; }
 .beside { align-self: end; }
 .data td.wrap { white-space: normal; min-width: 220px; }
@@ -72,7 +89,7 @@ button:disabled { opacity: .5; cursor: default; }
 .team-select select { border-left: 6px solid var(--team); }
 .team-title { border-left: 8px solid var(--team); padding-left: .6rem; }
 
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; position: relative; }
 table { border-collapse: collapse; width: 100%; font-family: var(--stats); font-variant-numeric: tabular-nums; }
 th, td { padding: .32rem .5rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 thead th { font-size: .8rem; font-weight: 500; color: var(--quiet); }
@@ -108,7 +125,7 @@ tr.out { opacity: .55; }
 
 .chart { position: relative; }
 .chart svg { display: block; }
-.chart text { font-size: 12px; fill: var(--quiet); }
+.chart text { font-size: .75rem; fill: var(--quiet); }
 .chart .grid { stroke: var(--border); }
 .chart .zero, .chart .crosshair { stroke: var(--quiet); }
 .chart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
@@ -135,7 +152,7 @@ main:has(.career) { max-width: none; padding: 0; }
 .gear { color: inherit; width: 44px; height: 44px; padding: 9px; }
 .gear svg { width: 26px; display: block; fill: none; stroke: currentColor; stroke-width: 2; }
 .gear.active { box-shadow: inset 0 0 0 2px currentColor; }
-.career { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 2rem; align-items: start; max-width: 1560px; margin: 0 auto; padding: 1.8rem 1.5rem 3.5rem; }
+.career { display: grid; grid-template-columns: 12.25rem minmax(0, 1fr); gap: 2rem; align-items: start; max-width: 1560px; margin: 0 auto; padding: 1.8rem 1.5rem 3.5rem; }
 .rail { display: block; position: sticky; top: 1.2rem; }
 .section, .section:is(a) { display: block; padding: .55rem .75rem; border: 0; font: 800 1.55rem/1 var(--big); color: var(--text); }
 .section:hover { background: var(--surface); }
@@ -264,6 +281,8 @@ blockquote { margin: .8rem 0; padding-left: .8rem; border-left: 3px solid var(--
 .saves > li > :last-child { margin-left: auto; }
 .ask { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
 .danger { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+.preferences { max-width: 46rem; margin: 0 auto; }
+.preferences .check + p { margin: .2rem 0 1rem 1.45rem; }
 .login { max-width: 420px; margin: 0 auto; }
 .login form { display: flex; flex-direction: column; gap: .9rem; }
 .login form .field { max-width: none; margin: 0; }
@@ -340,7 +359,7 @@ button.link:focus-visible { outline: 2px solid var(--accent); }
 .theirs { fill: var(--series-2); stroke: var(--series-2); }
 .chart path:is(.ours, .theirs) { stroke: none; }
 .chart .ink, .chart .halo { fill: var(--text); }
-.chart .halo { font-weight: 600; font-size: 14px; stroke: var(--floor); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.chart .halo { font-weight: 600; font-size: .875rem; stroke: var(--floor); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
 .chart > svg[viewBox] { width: 100%; max-width: 760px; height: auto; }
 .half-court { max-width: 560px; }
 .half-court > svg, .full-court > svg { border-radius: 12px; box-shadow: 0 0 0 1px var(--border), 0 6px 18px rgb(0 0 0 / .07); }
@@ -481,7 +500,7 @@ button.link:focus-visible { outline: 2px solid var(--accent); }
   .team-bar .go { order: 5; }
   .rail { position: fixed; z-index: 4; top: auto; inset: auto 0 0; display: flex; gap: 0; background: var(--surface); border-top: 2px solid var(--text); padding-bottom: env(safe-area-inset-bottom, 0); }
   .rail > div { flex: 1 1 auto; }
-  .section, .section:is(a) { font-size: 1.1rem; text-align: center; padding: 1rem .15rem; }
+  .section, .section:is(a) { font-size: min(1.1rem, 5vw); text-align: center; padding: 1rem .15rem; }
   .rail .inside { display: none; }
   .across { display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; margin-bottom: 1rem; }
   .across a { flex: none; padding: .55rem .7rem; }

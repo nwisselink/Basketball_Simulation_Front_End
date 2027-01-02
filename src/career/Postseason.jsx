@@ -11,7 +11,7 @@ function Side({ t }) {
 
 function Games({ games, date, event }) {
   const { shell } = useCareer();
-  const names = Object.fromEntries(shell.conferences.map((c) => [c.id, c.short_name]));
+  const names = Object.fromEntries(shell.conferences.map((c) => [c.id, c.tournament]));
   const rows = games.map((g, i) => ({ ...g, id: i, a: g.teams[0], b: g.teams[1], event: g.region ?? names[g.conference] }));
   return (
     <Table rows={rows} empty="No games." columns={[date && ["date", "Date", { left: true }], event && ["event", "Event", { left: true }], ["round", "Round", { left: true }],
@@ -31,8 +31,8 @@ export default function Postseason() {
           <>
             {d.state && <PostseasonControls state={d.state} />}
             {d.games.length === 0 ? <p className="quiet">No day-by-day record for this postseason.</p> : (
-              <Tabs start={d.selected ? `${shell.league} Tournament` : undefined} tabs={[["By day", () => <Days games={d.games} />],
-                ["Conference tournaments", () => <Conferences d={d} />], [`${shell.league} Tournament`, () => <National d={d} />]]} />
+              <Tabs start={d.selected ? shell.tournament : undefined} tabs={[["By day", () => <Days games={d.games} />],
+                ["Conference tournaments", () => <Conferences d={d} />], [shell.tournament, () => <National d={d} />]]} />
             )}
           </>
         ))}
@@ -66,6 +66,7 @@ function Conferences({ d }) {
       <Card>
         <Select label="Conference" value={id} onChange={setId}
           options={[...d.conferences].sort((a, b) => a.conference.localeCompare(b.conference)).map((c) => [c.id, c.conference])} />
+        {now && <h2>{shell.conferences.find((c) => c.id === id).tournament}</h2>}
         {now?.champion && <p><b>Champion:</b> {now.champion}</p>}
         <Games games={d.games.filter((g) => g.stage !== "ncaa" && g.conference === id)} date />
       </Card>
@@ -83,7 +84,7 @@ function National({ d }) {
   return (
     <>
       {d.champion && <h2>National champion: {d.champion}</h2>}
-      <p>{d.seed ? <>You are the <b>{d.seed.seed} seed</b> in the {d.seed.region}.</> : `You missed the ${shell.league} Tournament.`}</p>
+      <p>{d.seed ? <>You are the <b>{d.seed.seed} seed</b> in the {d.seed.region}.</> : `You didn't make the ${shell.tournament} field.`}</p>
       <Tabs start={d.seed?.region} tabs={d.regions.map((region) => [region, () => <Card><Games games={d.games.filter((g) => g.region === region)} date /></Card>])} />
     </>
   );

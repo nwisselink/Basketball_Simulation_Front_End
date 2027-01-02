@@ -27,6 +27,7 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     plugins: [react()],
+    worker: { format: "es" },
     define: { __NO_BACKEND__: JSON.stringify(onVercel && !server) },
     server: { proxy: { "/api": process.env.API_URL || "http://127.0.0.1:8000" } },
   };

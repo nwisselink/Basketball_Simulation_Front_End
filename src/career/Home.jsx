@@ -33,10 +33,10 @@ export function PostseasonControls({ state }) {
   const { seed, day, alive, field_selected: selected } = state;
   const where = seed ? ` as a ${seed.seed} seed in the ${seed.region}` : "";
   const status = alive ? `You're still alive${where}.` : !selected
-    ? `Your conference tournament is over. The ${shell.league} field is announced when they all finish.`
+    ? `Your conference tournament is over. The ${shell.tournament} field is announced when they all finish.`
     : seed ? "You've been eliminated." : "You didn't make the field.";
   return (
-    <Card title={selected ? `${shell.league} Tournament` : "Conference tournaments"}>
+    <Card title={selected ? shell.tournament : alive ? tournamentOf(shell) : "Conference tournaments"}>
       <p>Next games: <b>{day}</b>. {status}</p>
       {shell.live ? <PageLink className="button main" to="live">Back to the game</PageLink> : (
         <PlayButtons buttons={[alive && ["coach"], ["postseason_day", "Play next day"], ["postseason_game", "Play to my next game", !alive],
@@ -61,7 +61,7 @@ function Finished({ f }) {
   const { shell, job } = useCareer();
   return (
     <Card title={`National champion: ${f.champion}`}>
-      <p>Your season: {shell.summary.record}, {f.result ? f.result : `missed the ${shell.league} Tournament`}.</p>
+      <p>Your season: {shell.summary.record}, {f.result ? f.result : `didn't make the ${shell.tournament} field`}.</p>
       {f.awards.length > 0 && (
         <p><b>Awards:</b> {f.awards.slice(0, 6).map((a) => `${a.name}: ${a.award}`).join(" · ")}
           {f.awards.length > 6 && <> · and {f.awards.length - 6} more on the <PageLink to="awards">Awards</PageLink> page</>}</p>
@@ -108,7 +108,11 @@ function Now({ d }) {
   );
 }
 
-const event = (league) => (g) => (g.type === "ncaa" ? `${league} Tournament${g.round ? `, ${g.round}` : ""}` : `${words(g.type)}${/conference$/.test(g.type) ? " game" : ""}`);
+const tournamentOf = (shell) => shell.conferences.find((c) => c.id === shell.team.conference).tournament;
+function event(shell) {
+  const tournaments = { ncaa: shell.tournament, conference_tournament: tournamentOf(shell) };
+  return (g) => (g.type in tournaments ? `${tournaments[g.type]}${g.round ? `, ${g.round}` : ""}` : `${words(g.type)}${/conference$/.test(g.type) ? " game" : ""}`);
+}
 
 export default function Home() {
   const { shell } = useCareer();
@@ -119,7 +123,7 @@ export default function Home() {
       <Page path="home">
         {(d) => (
           <>
-            <NextGame games={d.upcoming} event={event(shell.league)} />
+            <NextGame games={d.upcoming} event={event(shell)} />
             {["regular_season", "postseason"].includes(shell.phase) && <Forecast games={d.upcoming} />}
             {d[shell.phase === "postseason" ? "postseason" : shell.phase === "season_complete" ? "finished" : "played"] && <Now d={d} />}
             <Recruits r={d.recruiting} />
