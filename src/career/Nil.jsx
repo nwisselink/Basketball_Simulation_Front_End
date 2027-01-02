@@ -15,7 +15,8 @@ export default function Nil() {
           <>
             <Card>
               <Metrics items={[["Budget", money(d.summary.budget)], ["Keeping players", money(d.summary.retention)], ["Signed recruits", money(d.summary.signed)],
-                ["Offers out", money(d.summary.offers)], ["Left", money(d.summary.left)]]} />
+                ["Offers out", money(d.summary.offers)], ["Left", money(d.summary.left)],
+                d.summary.guarantees > 0 && ["From games at bigger programs", money(d.summary.guarantees), "in the budget already"]]} />
               <p className="quiet">The budget pays for next season's roster and grows with your program's prestige. Unspent money doesn't carry over. Offers out counts the
                 most you could owe if your open scholarships go to the biggest offers. Make offers to recruits and transfers on
                 the <PageLink to="recruiting">Recruiting</PageLink> page.</p>

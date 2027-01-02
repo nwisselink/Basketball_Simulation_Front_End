@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { regionTabs } from "../components/Bracket.jsx";
 import { Card, Select, Table, Tabs } from "../components/ui.jsx";
 import { Page, PageLink, teamColumn, useCareer, useConference } from "./context.jsx";
 import { ConferenceSelect } from "./Standings.jsx";
@@ -86,8 +87,6 @@ function Picks() {
   );
 }
 
-const Seed = ({ s }) => <><small>({s.seed})</small> {s.teams.map((t) => t.name + (t.auto ? "*" : "")).join(" / ")}</>;
-
 function Brackets() {
   const { shell } = useCareer();
   const [expert, setExpert] = useState(null);
@@ -98,6 +97,7 @@ function Brackets() {
           {(d) => {
             const who = experts.find((e) => e.id === expert) ?? experts[0];
             const p = d.projections[who.id];
+            const champion = p.games.at(-1).teams.find((t) => t?.won);
             return (
               <>
                 {d.selected && (
@@ -110,20 +110,15 @@ function Brackets() {
                 <Card>
                   <Select label="Expert" value={who.id} options={experts.map((e) => [e.id, e.name])} onChange={setExpert} />
                   <p><b>{who.name}</b>, <i>{who.outlet}</i>. {who.style}. {who.bio}</p>
+                  {champion && <p>National champion: <b>{champion.name}</b>, a {champion.seed} seed</p>}
                   <p>Your team: <b>{p.seed ? `${p.seed} seed` : "not in the field"}</b> <span className="quiet">as of {d.date}</span></p>
                   {[["Last four in", "last_four_in"], ["First four out", "first_four_out"], ["Next four out", "next_four_out"]].map(([title, key]) => (
                     <p key={key}><b>{title}:</b> {p[key].join(", ")}</p>
                   ))}
                 </Card>
-                <div className="halves">
-                  {p.regions.map((r) => (
-                    <Card key={r.name} title={r.name}>
-                      <Table rows={r.games.map((g) => ({ ...g, id: g.high.seed }))} columns={[["high", "Higher seed", { left: true, fixed: true, show: (s) => <Seed s={s} /> }],
-                        ["low", "Lower seed", { left: true, fixed: true, show: (s) => <Seed s={s} /> }]]} />
-                    </Card>
-                  ))}
-                </div>
-                <p className="quiet">* projected conference champion (automatic bid). Two teams with a slash meet in the First Four. The {shell.league} committee seeds the real field by SRS.</p>
+                <Card><Tabs tabs={regionTabs({ games: p.games, regions: [...new Set(p.games.map((g) => g.region))], guess: true })} /></Card>
+                <p className="quiet">{p.games.at(-1).teams[0] && `After the first round you see who wins if the team ${who.name} rates higher always does. `}* projected conference champion
+                  (automatic bid). Two teams with a slash meet in the First Four. Teams from one conference are kept apart for as long as possible. The {shell.league} committee seeds the real field by SRS.</p>
               </>
             );
           }}

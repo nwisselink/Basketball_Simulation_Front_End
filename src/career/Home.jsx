@@ -4,6 +4,8 @@ import { DASH, signed, words } from "../format.js";
 import { Column } from "./News.jsx";
 import { Forecast, LastGames, NextGame } from "./Ahead.jsx";
 import { PageLink, Page, useCareer } from "./context.jsx";
+import { MomentCard, Stakes, Steps } from "./Moment.jsx";
+import { NextSeasonLink } from "./NextSeason.jsx";
 import { RecruitingNews, Signing } from "./recruiting/shared.jsx";
 
 export function PlayButtons({ buttons }) {
@@ -34,7 +36,7 @@ export function PostseasonControls({ state }) {
   const where = seed ? ` as a ${seed.seed} seed in the ${seed.region}` : "";
   const status = alive ? `You're still alive${where}.` : !selected
     ? `Your conference tournament is over. The ${shell.tournament} field is announced when they all finish.`
-    : seed ? "You've been eliminated." : "You didn't make the field.";
+    : seed ? "You've been eliminated, so your season is over." : "You didn't make the field, so your season is over.";
   return (
     <Card title={selected ? shell.tournament : alive ? tournamentOf(shell) : "Conference tournaments"}>
       <p>Next games: <b>{day}</b>. {status}</p>
@@ -123,10 +125,14 @@ export default function Home() {
       <Page path="home">
         {(d) => (
           <>
+            <Steps />
+            <MomentCard />
             <NextGame games={d.upcoming} event={event(shell)} />
+            <Stakes s={d.stakes} />
             {["regular_season", "postseason"].includes(shell.phase) && <Forecast games={d.upcoming} />}
             {d[shell.phase === "postseason" ? "postseason" : shell.phase === "season_complete" ? "finished" : "played"] && <Now d={d} />}
             <Recruits r={d.recruiting} />
+            <p className="quiet"><NextSeasonLink />: ask other programs for a game.</p>
             {d.signing && <Card title="Signing day results"><Signing report={d.signing} /></Card>}
             <div className="halves">
               <Card title="Last five">{d.played.length ? <LastGames rows={d.played} /> : <p className="quiet">No games yet.</p>}</Card>
