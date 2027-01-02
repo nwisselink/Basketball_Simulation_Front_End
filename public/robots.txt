@@ -1,0 +1,7 @@
+# Most of the app needs a login, so there is nothing there for search engines.
+User-agent: *
+Disallow: /api/
+Disallow: /account
+Disallow: /careers
+Disallow: /lab
+Disallow: /live/

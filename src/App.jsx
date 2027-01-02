@@ -7,6 +7,7 @@ import Careers from "./pages/Careers.jsx";
 import Dataset from "./pages/Dataset.jsx";
 import Datasets from "./pages/Datasets.jsx";
 import DeviceTest from "./pages/DeviceTest.jsx";
+import { Footer, Terms, Tracking } from "./pages/Legal.jsx";
 import LiveGame from "./pages/LiveGame.jsx";
 import LiveStart from "./pages/LiveStart.jsx";
 import Login, { Account, NewPassword } from "./pages/Login.jsx";
@@ -15,14 +16,20 @@ import Simulate from "./pages/Simulate.jsx";
 import Team from "./pages/Team.jsx";
 import Preferences from "./pages/Preferences.jsx";
 import Teams from "./pages/Teams.jsx";
+import { useTracking } from "./tracking.js";
+
+const OPEN = { "/terms": Terms, "/tracking": Tracking }; // also without a login
 
 export default function App() {
   const { ready, user, recovering } = useLogin();
+  const Open = OPEN[useLocation().pathname.replace(/\/+$/, "")];
+  useTracking();
   if (hasLogin && !(user && !recovering)) {
     return (
       <>
         <header className="top"><Link to="/" className="brand">Basketball Simulation</Link></header>
-        <main>{!ready ? <p className="quiet">Loading…</p> : user ? <NewPassword /> : <Login />}</main>
+        <main>{Open ? <Open /> : !ready ? <p className="quiet">Loading…</p> : user ? <NewPassword /> : <Login />}</main>
+        <Footer />
       </>
     );
   }
@@ -62,10 +69,13 @@ function Pages() {
           <Route path="/teams" element={<WithLeague page={Teams} />} />
           <Route path="/teams/:id" element={<Team />} />
           <Route path="/preferences" element={<Preferences />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/tracking" element={<Tracking />} />
           {hasLogin && <Route path="/account" element={<Account />} />}
           <Route path="*" element={<p>There is no such page. <Link to="/">Go to your careers</Link></p>} />
         </Routes>
       </main>
+      <Footer />
     </>
   );
 }

@@ -13,6 +13,7 @@ import Home, { CoachButton } from "./Home.jsx";
 import Lab from "./CareerLab.jsx";
 import Live from "./Live.jsx";
 import Media from "./Media.jsx";
+import { Milestone } from "./Moment.jsx";
 import News from "./News.jsx";
 import Nil from "./Nil.jsx";
 import Playbook from "./Playbook.jsx";
@@ -186,6 +187,7 @@ function Open({ slug }) {
         <div className="page">
           {inside && <nav className="inside across" aria-label={here[0]}>{links(here[1])}</nav>}
           {step && <Tour step={step} onStep={tour} />}
+          <Milestone wait={Boolean(step || working)} />
           {message && (
             <div className={`message ${message.kind}`} role={message.kind === "error" ? "alert" : "status"}>
               <p>{message.text}</p>

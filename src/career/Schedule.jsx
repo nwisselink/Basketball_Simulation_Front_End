@@ -2,9 +2,10 @@ import { useSearchParams } from "react-router-dom";
 import { BoxScore, LineScore } from "../components/BoxScore.jsx";
 import { PlayByPlay } from "../components/live/PlayByPlay.jsx";
 import { ShotMap } from "../components/live/ShotMap.jsx";
-import { Card, Table } from "../components/ui.jsx";
+import { Card, Table, Tabs } from "../components/ui.jsx";
 import { words } from "../format.js";
 import { Page, teamColumn, useCareer } from "./context.jsx";
+import NextSeason from "./NextSeason.jsx";
 
 export function Games({ rows, onBox }) {
   return (
@@ -41,7 +42,9 @@ export default function Schedule() {
   return (
     <>
       <h1>Schedule</h1>
-      <Page path="schedule">{(rows) => <Card><Games rows={rows} onBox={(i) => { setParams({ box: i }); window.scrollTo(0, 0); }} /></Card>}</Page>
+      <Tabs start={params.get("season") === "next" ? "Next season" : undefined} tabs={[
+        ["This season", () => <Page path="schedule">{(rows) => <Card><Games rows={rows} onBox={(i) => { setParams({ box: i }); window.scrollTo(0, 0); }} /></Card>}</Page>],
+        ["Next season", () => <NextSeason />]]} />
     </>
   );
 }
